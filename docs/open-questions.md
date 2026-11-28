@@ -151,3 +151,8 @@ Scaled against the Nano (43.18 mm long = 540 px). Estimates from a hand-held pho
 - \`scripts/two-board.mjs\` places the pair and the USB-C jack (any face) so the jack and its 54 mm stiff end do not lie over the boards, and routes the 75 mm cable (arc - straight - arc, radius >= 12) clear of the tall parts. 145 has no layout, 150 does: jack on the bottom-right face (on_facet 45, along 14.43), cable 68.9 mm, one 140 degree bend of radius 16 over board 2 (before its headers). It writes \`cad/two-board-layout.scad\`, which params.scad includes.
 - Base: boards rest on 8 edge pads (outer 1.5 mm of the board edge only) with lips outside; Nano-board pads 1.6 higher (it lies on board 2). XLR on the right face (along 16). Plate posts moved to [67.5, 157.5, 202.5, 292.5]. Keyholes at y 40.
 - Check: 31 clearance pairs pass (3D, with the cable dropping from the jack axis to the Nano's port height). Board and part positions are from photos (+-3 mm). Picture: \`docs/images/two-board-layout.png\`. The old \`base-plan.png\` (180 mm, three pieces) is outdated; \`plan-svg.mjs\` removed.
+
+## Motor lead too short (2026-11-28)
+
+- Motor lead is 25 mm (user). Shortest path from any lead exit (0-330 degrees, 30 degree steps) to the motor header on board 2: 42 mm (120 degrees), 44 mm (90), 47 mm (150), 52 mm (60). Plan distance to the header is 34-75 mm; drop from the plate underside to board 2 is 24.2 mm. So the 25 mm lead cannot reach from any exit. \`scripts/motor-reach-svg.mjs\` draws it: \`docs/images/motor-reach.png\`.
+- Options: A. solder a new 3-wire lead, about 70 mm, to the motor pads (recommended; header and slot unchanged). B. move the motor header on board 2 next to the lead exit (board 2 layout change). C. connector plus a 40 mm extension.
