@@ -71,9 +71,9 @@ const L = [
   xlr ? 'XLR: right face, next to the MAX485 screw terminal.' : 'XLR: no room found on the right face.',
 ];
 L.forEach((t, i) => { s += T(900, 140 + i * 34, t, 17, { a: 'start', fill: '#222' }); });
-s += T(900, 380, 'Questions:', 22, { a: 'start', b: 1, fill: '#a00' });
-const Q = ['1. Do the two boards just touch (140 mm total),', '    or overlap where they are screwed?', '2. Can the cable lie on top of BOARD 2', '    (are its parts lower than about 10 mm)?', '3. How tall is the black capacitor?'];
-Q.forEach((t, i) => { s += T(900, 416 + i * 30, t, 17, { a: 'start', fill: '#a00' }); });
+s += T(900, 380, 'Checked in the CAD (OpenSCAD):', 20, { a: 'start', b: 1, fill: '#166534' });
+const Q = ['- cable, plug, jacks, XLR do not touch the boards,', '  modules, capacitor (18 mm) or headers', '- the encoder board under the motor clears', '  the MAX485 and the boards', '- 31 clearance pairs pass', 'Not checked: the real parts (positions +-3 mm).'];
+Q.forEach((t, i) => { s += T(900, 414 + i * 28, t, 17, { a: 'start', fill: i === 5 ? '#a00' : '#222' }); });
 s += '</svg>';
 const svg = path.join(root, 'docs/images/two-board-layout.svg');
 fs.writeFileSync(svg, s);

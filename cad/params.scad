@@ -7,7 +7,7 @@
 $fn = 96;
 
 // ---------- base (octagon) ----------
-base_flat      = 180;    // across flats. The 90 degree USB-C cable needs 172 mm at least (scripts/usbc-90.mjs); 180 leaves about 11 mm around the Nano. USER: bigger is fine, the printer is large enough. PROPOSAL
+base_flat      = 150;    // USER 2026-11-28: "150 is fine". Two perfboards end to end (50 x 135) plus the USB-C jack need 150 (scripts/two-board.mjs)
 base_depth     = 40;     // z height. USER: 32 was too low (0.85 mm between the MAX485 top and the sensor board, no room for wires). 40 gives about 4.9 mm. Everything else derives from this. PROPOSAL
 base_wall      = 2.5;    // wall thickness                                 PROPOSAL
 back_plate     = 2.5;    // back plate thickness                           PROPOSAL
@@ -16,7 +16,7 @@ jack_zc        = base_depth / 2;              // height of both D-size jack axes
 // front-plate bosses sit in four CORNERS (vertices) of the inner octagon, the four that stay clear of both jacks.
 // The flats are on the axes, so the vertices are at 22.5 + 45k degrees. The USB-C jack is on the bottom facet (vertices 247.5 and 292.5) and the XLR on the
 // top facet (67.5 and 112.5), so the posts go to the four vertices of the left and right facets. (At 247.5 the old post sat inside the jack body: the clearance check caught it.)
-boss_angles    = [22.5, 157.5, 202.5, 337.5];
+boss_angles    = [67.5, 157.5, 202.5, 292.5];   // vertices clear of the USB-C jack (bottom-right face), the XLR (right face) and the board corners
 plate_ledge_w  = 3;      // a ledge all round the inside carries the plate edge: the plate spans about 170 mm and is only 2.5 mm thick
 plate_ledge_h  = 3;
 boss_r         = (base_flat / 2 - base_wall) / cos(22.5) - 4.5;   // centre 4.5 mm in from the inner vertex, so the boss merges with both walls
@@ -103,8 +103,8 @@ pad_h          = 26.5;   // 2.75 .. 29.25 at the jack axis: stays under the fron
 
 xlr_depth      = 29;     // USER: 24 mm plus about 5 mm of solder cups behind the panel
 xlr_body_d     = 23.5;   // ESTIMATE for the clearance ghost (hole is 24.3)
-xlr_along      = 0;      // XLR sits centred on its facet
-xlr_angle      = 180;    // which facet: 0 bottom, 90 right, 180 TOP, 270 left (the USB-C jack is on the bottom one). Solver: top, near the MAX485
+xlr_along      = 16;     // along the right face, toward +y: next to the MAX485 screw terminal, clear of the cable
+xlr_angle      = 90;     // which facet (on_facet angle): 0 bottom, 45 bottom-right, 90 RIGHT, 180 top, 270 left
 
 // ---------- Neutrik USB-C fly-lead NAUSBC-5G-FL10 (flange front face is the reference) ----------
 usbj_body_len  = 29.4;   // VERIFIED drawing: rigid body behind the flange (+-0.3)
@@ -117,39 +117,37 @@ cab_bend_r     = 12;     // ESTIMATE: bend radius of the cable centreline (user:
 plug_exposed   = 30;     // PHOTO: plug end beyond the Nano port edge (overmold + strain relief), 37 incl. 7 mm inside the port
 plug_w         = 13;     // real USB-C overmolds measured up to 13.0 x 7.4
 plug_h         = 7.4;
-usbc_x         = -22;    // position of the USB-C jack along the BOTTOM facet (scripts/usbc-90.mjs)  PROPOSAL
-cab_dir        = 1;      // +1: the cable bends toward +x and the Nano lies to the right of the jack axis; -1 is the mirror image
-cab_flex_design = 72;    // design length of the flexible part. Measured 75 (+-3, from photos); designing for 72 keeps the plug in reach if my estimate is high. Extra cable just bows a little
-cab_a          = 46;     // straight run after the jack's stiff end, before the 90 degree bend  PROPOSAL (solver)
 wall_margin    = 1.5;
 
-// derived cable layout: ONE 90 degree bend, no U-turn. The Nano lies along x with its USB-C port facing the plug.
-usb_yb         = -base_flat / 2 + usbj_stiff;                          // end of the jack's strain relief
-cab_b          = cab_flex_design - cab_a - PI / 2 * cab_bend_r;        // straight run after the bend
-assert(cab_b >= 3, "the cable is too short for this layout: reduce cab_a or the bend radius");
-cab_row        = usb_yb + cab_a + cab_bend_r;                          // y of the plug and of the Nano's axis
-nano_port_x    = usbc_x + cab_dir * (cab_bend_r + cab_b + plug_exposed);   // x of the Nano's port edge
-nano_far_x     = nano_port_x + cab_dir * nano_l;                       // x of the Nano's antenna end
-
-// perfboard pieces, all cut from the user's 5 x 7 cm board; each rests on a rim frame (no screws, hot glue)
-board_rim      = 1.2;    // width of the rim frame under the board edge; pin pads stay inside it
-board_pad      = 1.5;    // board outline = module outline + this on every side
-board_chamfer  = 4;      // saw off the corners that point at the diagonal walls
-board_top_z    = jack_zc - nano_port_axis;                             // so the Nano's port axis lines up with the jack axis
-board_z        = board_top_z - board_t;                                // underside of every perfboard piece
-post_h         = board_z - back_plate;                                 // rim frame height
+// ---------- the user's two perfboards (photos 2026-11-28 on a 1 cm cutting mat: positions about +-3 mm) ----------
+// Two 5 x 7 cm boards end to end, overlapping about 5 mm, joined by ONE screw. USER: 134 mm on one side, 135 on the other (slightly slanted).
+// The Nano board lies ON board 2 where they overlap. Board 2 carries the connectors for the display, the motor and the encoder.
+// Assembly frame: centre of the pair, long side along y, board 2 at +y, the Nano board at -y, the Nano on the -x side with its USB-C port
+// pointing +y (toward board 2). Base frame = assembly frame + [asm_dx, asm_dy] (from the solver).
+include <two-board-layout.scad>     // GENERATED by scripts/two-board.mjs: asm_dx, asm_dy, usbc_face, usbc_along, cable_pts, cable_len
+assert(two_F == base_flat, "two-board-layout.scad was solved for another base size: run  node scripts/two-board.mjs <maxF> <base_flat>");
+asm_w          = 50;
+asm_l          = 135;
+nanoboard_y    = [-asm_l / 2, -asm_l / 2 + 70];        // the Nano board (70 long)
+board2_y       = [asm_l / 2 - 70, asm_l / 2];           // board 2
+joint_screw    = [-22, 0];                              // PHOTO: the single screw, on the Nano / plug side of the overlap. Its nut is under board 2
+asm_nano       = [-23.6, -5.8, -65.2, -22];             // PHOTO: x0, x1, y0, y1. USB-C port edge at y1
+asm_plug       = [-21.2, -8.2, -22, 8];                 // stiff plug end, plug_exposed = 30 beyond the port edge
+asm_max485     = [10.9, 25, -47, -3];                   // PHOTO, includes the green screw terminal
+asm_tmc        = [2.4, 23.8, -67, -52];                 // PHOTO
+asm_cap        = [3.6, -46, 6];                         // PHOTO: x, y, radius. The 470 uF capacitor
+cap_h          = 18;                                    // USER: 18 mm tall including the perfboard under it
+asm_headers    = [[-2, 1, 27, 63], [9.5, 12.5, 49, 65], [-17.5, -14.5, 50, 59]];   // PHOTO: female headers on board 2 (display 13, encoder, motor 3)
+hdr_h          = 14.5;                                  // ESTIMATE: 8.5 mm female header + about 6 mm of plugged-in connector
+board_z        = jack_zc - nano_port_axis - 2 * board_t;   // underside of board 2. The Nano board is one board thickness higher
+board_top_z    = board_z + board_t;                     // top of board 2
+nano_board_top = board_top_z + board_t;                 // top of the Nano board (it lies on board 2 at the overlap)
+post_h         = board_z - back_plate;                  // height of the supports under board 2
 mod_h          = 13;     // USER: height of a module with its pins soldered into the perfboard, measured from the board top
-// piece A carries the Nano, lying along x (centre, outline in lib.scad)
-boardA_cx      = (nano_port_x + nano_far_x) / 2;
-boardA_cy      = cab_row;
-// piece B1 carries the MAX485: rotation 0 = long side along y, 90 = long side along x (scripts/usbc-90.mjs)
-max485_cx      = 0;
-max485_cy      = 48;
-max485_rot     = 90;
-// piece B2 carries the TMC6300: rotation 0 = long side along x, 90 = long side along y. Right under the motor-lead slot (270 degrees, radius 20)
-tmc_cx         = 0;
-tmc_cy         = -21;
-tmc_rot        = 90;
+pad_edge       = 1.5;    // the supports touch only this outer strip of each board edge: the solder joints underneath stay free
+pad_len        = 10;
+lip_t          = 1.2;    // locating lips OUTSIDE the board edge
+lip_play       = 0.5;
 
 // ---------- TMC6300 board (SparkFun dimensions.pdf, user confirmed): NO mounting holes; soldered with headers into the perfboard ----------
 tmc_l          = 20.32;  // 0.80 in
@@ -170,7 +168,7 @@ mt_magnet_d    = 4;
 mt_magnet_t    = 1.5;
 
 // ---------- wall mount ----------
-key_y          = 52;     // two keyholes side by side at this height, slots pointing down. Moved up from 28: the Nano piece now sits at y 12 to 32 on the right  PROPOSAL
+key_y          = 40;     // two keyholes side by side, slots pointing down. 40: clear of the board edge pads (they sit at y 0-15 and 54-65)  PROPOSAL
 key_dx         = 70;     // distance between the two keyholes (horizontal)  PROPOSAL
 key_head       = 7;      // head hole diameter                               PROPOSAL
 key_slot       = 3.5;    // slot width                                       PROPOSAL
@@ -206,5 +204,5 @@ foot_t         = (z_plate_top - plate_t) - col_foot_z;   // foot top is against 
 assert(plate_t - boss_proud >= 0.2, "the magnet boss would reach the foot: thicken the plate or lower boss_proud");
 col_top_z      = z_carrier_bot + (carrier_t - pocket_h) - 0.2;   // 0.2 mm below the pocket floor
 
-echo(str("base ", base_flat, " x ", base_depth, "  jack axis z=", jack_zc, "  perfboard underside z=", board_z, "  post_h=", post_h));
-echo(str("cable: jack x=", usbc_x, " a=", cab_a, " bend r=", cab_bend_r, " b=", cab_b, "  Nano row y=", cab_row, "  port edge x=", nano_port_x, " far end x=", nano_far_x));
+echo(str("base ", base_flat, " x ", base_depth, "  jack axis z=", jack_zc));
+echo(str("two boards: board 2 underside z=", board_z, "  Nano board top z=", nano_board_top, "  USB-C jack on facet ", usbc_face, " at ", usbc_along, "  cable ", cable_len, " mm"));

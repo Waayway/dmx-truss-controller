@@ -4731,6 +4731,34 @@ solid ring
       vertex 8.22769 -19.8634 0
     endloop
   endfacet
+  facet normal -0.999465 0.0326955 0
+    outer loop
+      vertex 21.454 -1.40617 12.8
+      vertex 21.5 0 13.2
+      vertex 21.5 0 12.8
+    endloop
+  endfacet
+  facet normal -0.999465 0.0326955 0
+    outer loop
+      vertex 21.5 0 13.2
+      vertex 21.454 -1.40617 12.8
+      vertex 21.454 -1.40617 13.2
+    endloop
+  endfacet
+  facet normal -0.999465 0.0326955 0
+    outer loop
+      vertex 21.454 -1.40617 0
+      vertex 21.5 0 0.4
+      vertex 21.5 0 0
+    endloop
+  endfacet
+  facet normal -0.999465 0.0326955 0
+    outer loop
+      vertex 21.5 0 0.4
+      vertex 21.454 -1.40617 0
+      vertex 21.454 -1.40617 0.4
+    endloop
+  endfacet
   facet normal -0.995185 -0.0980159 0
     outer loop
       vertex 21.454 1.40617 12.8
@@ -5557,34 +5585,6 @@ solid ring
       vertex 19.2828 9.50921 13.2
     endloop
   endfacet
-  facet normal -0.999465 0.0326955 0
-    outer loop
-      vertex 21.454 -1.40617 12.8
-      vertex 21.5 0 13.2
-      vertex 21.5 0 12.8
-    endloop
-  endfacet
-  facet normal -0.999465 0.0326955 0
-    outer loop
-      vertex 21.5 0 13.2
-      vertex 21.454 -1.40617 12.8
-      vertex 21.454 -1.40617 13.2
-    endloop
-  endfacet
-  facet normal -0.999465 0.0326955 0
-    outer loop
-      vertex 21.454 -1.40617 0
-      vertex 21.5 0 0.4
-      vertex 21.5 0 0
-    endloop
-  endfacet
-  facet normal -0.999465 0.0326955 0
-    outer loop
-      vertex 21.5 0 0.4
-      vertex 21.454 -1.40617 0
-      vertex 21.454 -1.40617 0.4
-    endloop
-  endfacet
   facet normal -0.683594 -0.729863 0
     outer loop
       vertex 14.1759 16.1646 0
@@ -5709,6 +5709,20 @@ solid ring
       vertex 1.40617 21.454 13.2
       vertex 0 21.5 0
       vertex 1.40617 21.454 0
+    endloop
+  endfacet
+  facet normal -0.683594 0.729863 0
+    outer loop
+      vertex 15.2028 -15.2028 0
+      vertex 14.1759 -16.1646 13.2
+      vertex 15.2028 -15.2028 13.2
+    endloop
+  endfacet
+  facet normal -0.683594 0.729863 0
+    outer loop
+      vertex 14.1759 -16.1646 13.2
+      vertex 15.2028 -15.2028 0
+      vertex 14.1759 -16.1646 0
     endloop
   endfacet
   facet normal 0.881896 -0.471443 0
@@ -6283,20 +6297,6 @@ solid ring
       vertex -20.359 6.91095 0
       vertex -20.7674 5.56461 13.2
       vertex -20.7674 5.56461 0
-    endloop
-  endfacet
-  facet normal -0.683594 0.729863 0
-    outer loop
-      vertex 15.2028 -15.2028 0
-      vertex 14.1759 -16.1646 13.2
-      vertex 15.2028 -15.2028 13.2
-    endloop
-  endfacet
-  facet normal -0.683594 0.729863 0
-    outer loop
-      vertex 14.1759 -16.1646 13.2
-      vertex 15.2028 -15.2028 0
-      vertex 14.1759 -16.1646 0
     endloop
   endfacet
   facet normal 0.773006 0.634398 0

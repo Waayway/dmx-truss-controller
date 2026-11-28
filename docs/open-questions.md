@@ -144,3 +144,10 @@ Scaled against the Nano (43.18 mm long = 540 px). Estimates from a hand-held pho
 - Decision basis: SmartKnob does the same: "hollow shaft for mechanically & electrically connecting the LCD", 8 wires of 30 AWG wire-wrap through the centre hole (smartknob README).
 - So the fixed column (tube 5.5 / 4.0 + sensor foot, dmx-column.stl) stays: it HOLDS the display; the wires run inside it. No plug goes through: thin wires only.
 - Display cable: the supplied GH1.25 cable cannot go through with its plugs. Options: (a) plug it into the display, cut it short and splice each needed wire to 30 AWG wire-wrap in the carrier, or (b) solder wire-wrap straight to the display socket pins. Needs a photo of the display back with the cable plugged in to size the carrier recess. Picture: docs/images/mount-plan.png.
+
+## Two joined perfboards, 150 mm base (2026-11-28)
+
+- USER: the Nano, MAX485, TMC6300 and the capacitor are on one 5x7 board; a second 5x7 board (connectors for display, motor, encoder) is screwed to it lengthwise, overlapping about 5 mm, one screw. Length 134 on one side, 135 on the other. Capacitor 18 mm tall including the board. "150 is fine."
+- \`scripts/two-board.mjs\` places the pair and the USB-C jack (any face) so the jack and its 54 mm stiff end do not lie over the boards, and routes the 75 mm cable (arc - straight - arc, radius >= 12) clear of the tall parts. 145 has no layout, 150 does: jack on the bottom-right face (on_facet 45, along 14.43), cable 68.9 mm, one 140 degree bend of radius 16 over board 2 (before its headers). It writes \`cad/two-board-layout.scad\`, which params.scad includes.
+- Base: boards rest on 8 edge pads (outer 1.5 mm of the board edge only) with lips outside; Nano-board pads 1.6 higher (it lies on board 2). XLR on the right face (along 16). Plate posts moved to [67.5, 157.5, 202.5, 292.5]. Keyholes at y 40.
+- Check: 31 clearance pairs pass (3D, with the cable dropping from the jack axis to the Nano's port height). Board and part positions are from photos (+-3 mm). Picture: \`docs/images/two-board-layout.png\`. The old \`base-plan.png\` (180 mm, three pieces) is outdated; \`plan-svg.mjs\` removed.

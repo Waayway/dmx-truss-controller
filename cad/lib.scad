@@ -28,10 +28,7 @@ module on_facet(ang, along, zc) {
     rotate([0, 0, ang]) translate([along, -base_flat / 2, zc]) children();
 }
 
-// the three perfboard pieces: [centre x, centre y, width (x), length (y), chamfers bl, br, tr, tl]
-// A: the Nano lies along x; the two corners at its far end are sawn off
-function pieceA() = [boardA_cx, boardA_cy, nano_l + 3, nano_w + 2.2, cab_dir > 0 ? [0, board_chamfer, board_chamfer, 0] : [board_chamfer, 0, 0, board_chamfer]];
-function pieceB1() = max485_rot == 0 ? [max485_cx, max485_cy, max485_w + 2 * board_pad, max485_l + 2 * board_pad, [0, 0, 0, 0]]
-                                     : [max485_cx, max485_cy, max485_l + 2 * board_pad, max485_w + 2 * board_pad, [0, 0, 0, 0]];
-function pieceB2() = tmc_rot == 0 ? [tmc_cx, tmc_cy, tmc_l + 2 * board_pad, tmc_w + 2 * board_pad, [0, board_chamfer, 0, 0]]
-                                  : [tmc_cx, tmc_cy, tmc_w + 2 * board_pad, tmc_l + 2 * board_pad, [0, 0, 0, 0]];
+// assembly frame -> base frame (the two joined perfboards, see params.scad)
+function asm_pt(p) = [p[0] + asm_dx, p[1] + asm_dy];
+// a box given in the assembly frame as [x0, x1, y0, y1], from z0 up by h
+module asm_box(r, z0, h) { translate([r[0] + asm_dx, r[2] + asm_dy, z0]) cube([r[1] - r[0], r[3] - r[2], h]); }

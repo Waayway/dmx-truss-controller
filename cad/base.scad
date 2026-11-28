@@ -2,9 +2,9 @@
 // Prints with the back plate on the bed (wall side down).
 //
 // Looking into the open base (wall plate behind): +x right, +y up, +z towards the viewer.
-//   bottom facet : Neutrik USB-C jack (fly-lead plugs into the Nano, laid as a U-turn, see ghosts.scad)
-//   XLR facet    : see xlr_angle in params.scad (top, so the XLR sits next to the MAX485)
-// The hanging direction is "down" = the bottom facet, so the USB-C cable hangs towards the floor on a wall.
+//   bottom-right facet : Neutrik USB-C jack (usbc_face / usbc_along, solved by scripts/two-board.mjs)
+//   right facet        : XLR (xlr_angle / xlr_along), next to the MAX485 screw terminal
+// The two joined perfboards rest on edge pads (board_supports). The hanging direction is "down" = the bottom facet.
 include <params.scad>
 include <lib.scad>
 
@@ -39,6 +39,31 @@ module post(d, pilot, h) {
     }
 }
 
+// one support: a pad under the board edge strip (local x along the edge, local y = pad_edge into the board), and a lip outside it
+module edge_pad(p, dir, top_z) {
+    // dir: unit vector pointing OUT of the board through this edge
+    a = atan2(dir[1], dir[0]);
+    translate([p[0], p[1], back_plate - 0.01]) rotate([0, 0, a]) {
+        translate([-pad_edge, -pad_len / 2, 0]) cube([pad_edge + lip_play, pad_len, top_z - back_plate - 0.04]);          // pad: 0.05 under the board (glue fills it), so the check sees no face contact
+        translate([lip_play, -pad_len / 2, 0]) cube([lip_t, pad_len, top_z - back_plate + board_t + 0.01]);               // lip
+    }
+}
+module board_supports() {
+    x0 = -asm_w / 2; x1 = asm_w / 2;
+    nb = board_z + board_t;            // the Nano board rests one board thickness higher
+    // far end of the Nano board: both long edges near the corner, and the short edge
+    edge_pad(asm_pt([x0, nanoboard_y[0] + 8]), [-1, 0], nb);
+    edge_pad(asm_pt([x1, nanoboard_y[0] + 8]), [1, 0], nb);
+    edge_pad(asm_pt([0, nanoboard_y[0]]), [0, -1], nb);
+    // far end of board 2
+    edge_pad(asm_pt([x0, board2_y[1] - 8]), [-1, 0], board_z);
+    edge_pad(asm_pt([x1, board2_y[1] - 8]), [1, 0], board_z);
+    edge_pad(asm_pt([0, board2_y[1]]), [0, 1], board_z);
+    // next to the joint, under board 2, away from the screw and its nut (joint_screw)
+    edge_pad(asm_pt([x0, board2_y[0] + 12]), [-1, 0], board_z);
+    edge_pad(asm_pt([x1, board2_y[0] + 8]), [1, 0], board_z);
+}
+
 module base() {
     inner = base_flat - 2 * base_wall;
     difference() {
@@ -54,14 +79,12 @@ module base() {
                     octagon(inner + 0.2, plate_ledge_h);
                     translate([0, 0, -1]) octagon(inner - 2 * plate_ledge_w, plate_ledge_h + 2);
                 }
-            on_facet(0, usbc_x, jack_zc) d_pad();
+            on_facet(usbc_face, usbc_along, jack_zc) d_pad();
             on_facet(xlr_angle, xlr_along, jack_zc) d_pad();
 
-            // rim frames under the three perfboard pieces (A: Nano, B1: MAX485, B2: TMC6300). The board edge rests on a 1.2 mm wall,
-            // so the solder pads and pin tips in the middle stay free. The boards are held with hot glue or a drop of epoxy.
-            p = pieceA();  board_frame(p[0], p[1], p[2], p[3], p[4]);
-            p1 = pieceB1(); board_frame(p1[0], p1[1], p1[2], p1[3], p1[4]);
-            p2 = pieceB2(); board_frame(p2[0], p2[1], p2[2], p2[3], p2[4]);
+            // supports for the two joined perfboards: they touch only the outer pad_edge strip of the board edges, so the solder joints
+            // and wires underneath stay free. Lips outside the edge locate the boards; hold them with a drop of hot glue on each pad.
+            board_supports();
 
             // four corner bosses for the front plate; they stop under the plate
             for (a = boss_angles)
@@ -69,7 +92,7 @@ module base() {
                     post(7, 2.4, z_plate_top - plate_t - back_plate + 0.01);   // M3 self-tapping pilot
         }
 
-        on_facet(0, usbc_x, jack_zc) d_cut();
+        on_facet(usbc_face, usbc_along, jack_zc) d_cut();
         on_facet(xlr_angle, xlr_along, jack_zc) d_cut();
 
         // two keyholes through the back plate, side by side, slots pointing down

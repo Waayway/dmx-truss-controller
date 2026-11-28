@@ -8,7 +8,7 @@
 set -u
 cd "$(dirname "$0")/../cad"
 fail=0
-pairs="hub-pedestal hub-column hub-carrier hub-plate ring-pedestal ring-column ring-carrier ring-plate base-plate ghost-base ghost-plate ghost-column ghost-pedestal motor-column motor-plate motor-hub motor-pedestal motor-carrier column-plate g_sensor-g_mods g_sensor-g_board g_sensor-g_nano g_sensor-g_cable g_sensor-base"
+pairs="hub-pedestal hub-column hub-carrier hub-plate ring-pedestal ring-column ring-carrier ring-plate base-plate ghost-base ghost-plate ghost-column ghost-pedestal motor-column motor-plate motor-hub motor-pedestal motor-carrier column-plate g_sensor-g_mods g_sensor-g_board g_sensor-g_nano g_sensor-g_cable g_sensor-base g_cable-g_mods g_plug-g_mods g_jack-g_board g_jack-g_mods g_xlr-g_board g_xlr-g_cable g_xlr-g_mods"
 for pair in $pairs; do
   a=${pair%-*}; b=${pair#*-}
   out=$(openscad -D "a=\"$a\"" -D "b=\"$b\"" -o "${TMPDIR:-/tmp}/clearance-check.stl" clearance.scad 2>&1)
